@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Детективне бюро 1917-1921</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%238F241E' stroke='%23C8963E' stroke-width='2'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23F5F0E4' font-family='Georgia, serif' font-weight='bold'%3E?%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-cloth: #122B24;
+      --bg-cloth-deep: #0B1C17;
+      --folder-open: #F5F0E4;
+      --folder-card: #FAF7F0;
+      --folder-closed: #DFD3BC;
+      --wax-red: #8F241E;
+      --wax-red-dark: #6D1914;
+      --brass: #C8963E;
+      --brass-dark: #A67828;
+      --graphite: #1E242B;
+      --graphite-muted: #555D63;
+      --border-folder: #BFAEA0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cloth);
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(200, 150, 62, 0.15) 0%, transparent 62%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px);
+      color: var(--folder-open);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 16px 16px 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(200, 150, 62, 0.3);
+      background: linear-gradient(180deg, var(--bg-cloth-deep) 0%, transparent 100%);
+    }
+
+    .top-bar {
+      max-width: 980px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-user {
+      background: rgba(245, 240, 228, 0.08);
+      border: 1px solid rgba(200, 150, 62, 0.42);
+      color: var(--folder-open);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .badge-user:hover { background: rgba(245, 240, 228, 0.16); border-color: var(--brass); }
+
+    .controls-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn-top {
+      background: rgba(245, 240, 228, 0.07);
+      border: 1px solid rgba(245, 240, 228, 0.24);
+      color: var(--folder-open);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+    .btn-top:hover { border-color: var(--brass); color: var(--brass); }
+    .btn-top.archivist-active {
+      background: rgba(200, 150, 62, 0.25);
+      border-color: var(--brass);
+      color: #F7D794;
+      font-weight: 600;
+    }
+
+    .bureau-stamp {
+      display: inline-block;
+      border: 1px solid rgba(200, 150, 62, 0.55);
+      color: var(--brass);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(1.45rem, 4.3vw, 2.2rem);
+      color: var(--folder-open);
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+
+    .subtitle { font-size: 0.92rem; color: #CBD7D2; max-width: 650px; margin: 0 auto; }
+
+    .progress-box {
+      max-width: 980px;
+      margin: 16px auto 6px;
+      padding: 13px 16px;
+      background: rgba(11, 28, 23, 0.72);
+      border: 1px solid rgba(200, 150, 62, 0.35);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: calc(100% - 32px);
+    }
+
+    .progress-info { flex: 1; min-width: 210px; }
+    .progress-text { font-size: 0.88rem; color: #E2ECE8; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .progress-bar { height: 8px; background: rgba(245, 240, 228, 0.12); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--wax-red), var(--brass)); width: 0%; transition: width 0.5s ease; }
+
+    .btn-reward {
+      background: linear-gradient(135deg, var(--brass) 0%, var(--brass-dark) 100%);
+      color: var(--graphite);
+      border: 1px solid #E5BC6E;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+    .btn-reward:disabled {
+      background: rgba(200, 150, 62, 0.16);
+      border-color: rgba(200, 150, 62, 0.35);
+      color: #CBD7D2;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-reward:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.07); }
+
+    main { max-width: 980px; width: 100%; margin: 22px auto 40px; padding: 0 16px; flex: 1; }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-flow: dense;
+      gap: 26px 16px;
+      padding-top: 8px;
+    }
+    @media (max-width: 820px) { .desk-grid { grid-template-columns: repeat(4, 1fr); gap: 20px 12px; } }
+    @media (max-width: 520px) { .desk-grid { grid-template-columns: repeat(3, 1fr); gap: 18px 10px; } }
+
+    .folder-wrapper {
+      position: relative;
+      transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+    }
+    .folder-wrapper.wide-folder { grid-column: span 2; }
+    .folder-wrapper.available:hover, .folder-wrapper.solved:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.03) !important;
+      z-index: 25;
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1)) translateX(0); }
+      20% { transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1)) translateX(-4px); }
+      40% { transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1)) translateX(4px); }
+      60% { transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1)) translateX(-3px); }
+      80% { transform: rotate(var(--rot, 0deg)) scale(var(--scl, 1)) translateX(3px); }
+    }
+    .folder-wrapper.locked:hover, .folder-wrapper.locked.shake-now { animation: lockShake 0.38s ease-in-out; }
+
+    @keyframes goldenPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(200, 150, 62, 0.55)) drop-shadow(0 0 18px rgba(200, 150, 62, 0.28)); }
+      50% { filter: drop-shadow(0 0 14px rgba(235, 185, 85, 0.88)) drop-shadow(0 0 26px rgba(200, 150, 62, 0.48)); }
+    }
+    .folder-wrapper.current-highlight { animation: goldenPulse 2.8s infinite ease-in-out; z-index: 10; }
+
+    .folder-tab {
+      width: 58%;
+      max-width: 118px;
+      height: 18px;
+      border-radius: 6px 8px 0 0;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      position: relative;
+      z-index: 2;
+      border: 1px solid var(--border-folder);
+      border-bottom: none;
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.14);
+    }
+    .folder-wrapper.wide-folder .folder-tab { width: 42%; max-width: 150px; }
+    .folder-wrapper.locked .folder-tab { background: linear-gradient(180deg, #D5C7AE 0%, #C7B79B 100%); color: var(--graphite-muted); }
+    .folder-wrapper.available .folder-tab { background: linear-gradient(180deg, #A32B24 0%, var(--wax-red) 100%); color: var(--folder-open); border-color: var(--wax-red); }
+    .folder-wrapper.current-highlight .folder-tab { background: linear-gradient(180deg, #D9A74E 0%, var(--brass) 100%); color: var(--graphite); border-color: var(--brass); }
+    .folder-wrapper.solved .folder-tab { background: linear-gradient(180deg, #D9A74E 0%, var(--brass) 100%); color: var(--graphite); border-color: var(--brass-dark); }
+
+    .folder-body {
+      flex: 1;
+      min-height: 138px;
+      border-radius: 0 8px 8px 8px;
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 14px 26px rgba(0, 0, 0, 0.48),
+        0 5px 10px rgba(0, 0, 0, 0.32),
+        0 2px 0 #C5B79E,
+        0 4px 0 rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .folder-wrapper.wide-folder .folder-body { flex-direction: row; justify-content: space-around; padding: 14px 16px; text-align: left; gap: 10px; }
+    .folder-wrapper.locked .folder-body {
+      background-color: var(--folder-closed);
+      background-image: radial-gradient(rgba(30, 36, 43, 0.045) 1px, transparent 0), linear-gradient(165deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.06) 100%);
+      background-size: 12px 12px, 100% 100%;
+      border: 1px solid var(--border-folder);
+      color: var(--graphite-muted);
+      cursor: not-allowed;
+    }
+    .folder-wrapper.available .folder-body {
+      background-color: var(--folder-open);
+      background-image: radial-gradient(rgba(143, 36, 30, 0.03) 1px, transparent 0), linear-gradient(165deg, #FAF6ED 0%, #ECE4D3 100%);
+      background-size: 14px 14px, 100% 100%;
+      border: 2px solid var(--wax-red);
+      color: var(--graphite);
+      cursor: pointer;
+    }
+    .folder-wrapper.current-highlight .folder-body { border-color: var(--brass); }
+    .folder-wrapper.solved .folder-body {
+      background-color: var(--folder-card);
+      background-image: linear-gradient(165deg, #FCF9F2 0%, #EFE7D6 100%);
+      border: 2px solid var(--brass);
+      color: var(--graphite);
+      cursor: pointer;
+    }
+
+    .folder-body::before {
+      content: "";
+      position: absolute;
+      top: 7px; left: 6px; right: 6px; height: 2px;
+      border-top: 1px solid rgba(30, 36, 43, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    .folder-wrapper.has-sheet::after {
+      content: "";
+      position: absolute;
+      top: 11px; right: 8px; width: 28px; height: 16px;
+      background: #FFFFFF;
+      border: 1px solid rgba(30, 36, 43, 0.18);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      transform: rotate(7deg);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .paperclip-artifact {
+      position: absolute;
+      top: -5px; right: 14px; width: 11px; height: 25px;
+      border: 2px solid #6E767D;
+      border-radius: 6px;
+      transform: rotate(9deg);
+      z-index: 6;
+      box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .paperclip-artifact::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 2px; right: 2px; bottom: 4px;
+      border: 1.5px solid #8D969E;
+      border-radius: 4px;
+    }
+
+    .tactile-stamp {
+      position: absolute;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border: 1.5px solid currentColor;
+      border-radius: 2px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    .stamp-red { color: rgba(143, 36, 30, 0.24); bottom: 24px; right: 5px; transform: rotate(-14deg); }
+    .stamp-ink { color: rgba(30, 36, 43, 0.2); top: 16px; left: 6px; transform: rotate(11deg); }
+
+    .folder-day-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: 1.7rem;
+      line-height: 1.05;
+      color: var(--wax-red);
+      margin-top: 4px;
+      position: relative;
+      z-index: 2;
+    }
+    .folder-wrapper.wide-folder .folder-day-num { font-size: 2.25rem; margin-top: 0; }
+    .folder-wrapper.locked .folder-day-num { color: var(--graphite-muted); }
+
+    .wide-info-col { display: flex; flex-direction: column; gap: 4px; max-width: 155px; position: relative; z-index: 2; }
+    .wide-subnote { font-size: 0.7rem; color: var(--graphite-muted); line-height: 1.25; }
+
+    .wax-seal-mini {
+      width: 36px; height: 36px; min-width: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #AE322B, var(--wax-red));
+      color: var(--folder-open);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(143, 36, 30, 0.5);
+      border: 1px dashed rgba(245, 240, 228, 0.45);
+      position: relative; z-index: 2;
+    }
+
+    .folder-thumb { width: 74px; height: 70px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.24)); position: relative; z-index: 2; }
+    .folder-wrapper.wide-folder .folder-thumb { width: 88px; height: 84px; }
+
+    .folder-label {
+      font-size: 0.73rem; font-weight: 700; line-height: 1.2;
+      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;      overflow: hidden; position: relative; z-index: 2;
+    }
+    .folder-wrapper.wide-folder .folder-label { font-size: 0.84rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(8, 20, 16, 0.85);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-stack-stage { position: relative; max-width: 530px; width: 100%; animation: popIn 0.24s ease; }
+    .modal-stack-stage::before, .modal-stack-stage::after {
+      content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+    }
+    .modal-stack-stage::before {
+      background: #E2D6BE; border: 1px solid #B6A586;
+      transform: rotate(-1.5deg) translate(-4px, 3px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55); z-index: 1;
+    }
+    .modal-stack-stage::after {
+      background: #EDE3CE; border: 1px solid #C2B296;
+      transform: rotate(1deg) translate(4px, 2px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45); z-index: 2;
+    }
+
+    .modal {
+      position: relative; z-index: 3;
+      background-color: var(--folder-open);
+      background-image: radial-gradient(rgba(143, 36, 30, 0.025) 1px, transparent 0), linear-gradient(180deg, #F8F3E8 0%, #EFE8D8 100%);
+      background-size: 16px 16px, 100% 100%;
+      color: var(--graphite);
+      border: 2px solid var(--brass);
+      border-radius: 10px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .modal::before {
+      content: ""; position: absolute; inset: 8px;
+      border: 1px solid rgba(143, 36, 30, 0.32); border-radius: 6px;
+      pointer-events: none; z-index: 4;
+    }
+    .modal.dossier-fixed { height: 565px; max-height: 90vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .modal.scrollable-modal { max-height: 90vh; overflow-y: auto; }
+
+    @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: var(--folder-card); border: 1px solid var(--border-folder);
+      width: 32px; height: 32px; border-radius: 50%;
+      font-size: 0.95rem; cursor: pointer; color: var(--graphite);
+      z-index: 15; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { border-color: var(--wax-red); color: var(--wax-red); }
+
+    .dossier-top { text-align: center; padding-bottom: 8px; position: relative; z-index: 5; }
+    .archive-stamp {
+      display: inline-block;
+      border: 1.5px solid var(--wax-red); outline: 1px solid var(--wax-red); outline-offset: 2px;
+      color: var(--wax-red); font-size: 0.7rem; font-weight: 700;
+      padding: 2px 10px; letter-spacing: 0.9px; text-transform: uppercase;
+      margin-bottom: 8px; background: rgba(143, 36, 30, 0.05);
+    }
+
+    .vintage-silhouette {
+      width: 78px; height: 90px; margin: 2px auto 6px;
+      background: radial-gradient(circle, #EAE1D0 0%, #D4C7B0 100%);
+      border: 2px solid var(--wax-red); outline: 1px solid var(--brass); outline-offset: 3px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 14px rgba(30, 36, 43, 0.14);
+    }
+
+    .who-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; color: var(--wax-red); font-size: 1.4rem; line-height: 1.2; }
+
+    .page-tabs { display: flex; justify-content: center; gap: 6px; margin: 8px 0 0; position: relative; z-index: 5; }
+    .page-tab {
+      width: 38px; height: 30px; border-radius: 6px 6px 0 0;
+      border: 1px solid var(--border-folder); border-bottom: none;
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: 0.2s; background: #E4DAC6; color: var(--graphite-muted);
+    }
+    .page-tab.opened { background: #EFE7D6; color: var(--graphite); }
+    .page-tab.active {
+      background: var(--folder-card); color: var(--wax-red);
+      border-color: var(--wax-red); border-width: 1.5px; border-bottom: none;
+      transform: translateY(1px);
+    }
+    .page-tab.locked-tab { opacity: 0.45; cursor: not-allowed; }
+
+    .sheet-container {
+      flex: 1; background: var(--folder-card); border: 1.5px solid var(--wax-red);
+      border-radius: 8px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; z-index: 5; box-shadow: 0 4px 14px rgba(30, 36, 43, 0.08);
+      margin-bottom: 12px; overflow: hidden;
+    }
+
+    .sheet-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--brass-dark); border-bottom: 1px dashed var(--border-folder); padding-bottom: 6px;
+    }
+
+    .sheet-body {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 1.02rem; color: var(--graphite);
+      line-height: 1.55; padding: 10px 4px;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-body.slide-out-left { opacity: 0; transform: translateX(-25px); }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(25px); } to { opacity: 1; transform: translateX(0); } }
+    .sheet-body.slide-in-right { animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--border-folder); }
+    .btn-sheet-nav {
+      background: transparent; border: 1px solid var(--border-folder); color: var(--graphite);
+      padding: 6px 11px; border-radius: 6px; font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-sheet-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-unseal {
+      background: #EFE6D4; border: 1.5px dashed var(--wax-red); color: var(--wax-red);
+      padding: 7px 12px; border-radius: 6px; font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
+    }
+    .btn-unseal:hover { background: #E6D9C0; }
+
+    .btn-reveal-person {
+      width: 100%; padding: 12px; background: var(--wax-red); color: var(--folder-open);
+      border: none; border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.98rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(143, 36, 30, 0.32); position: relative; z-index: 5;
+    }
+    .btn-reveal-person:hover:not(:disabled) { background: var(--wax-red-dark); }
+    .btn-reveal-person:disabled { background: #B9ADA0; color: #F5F0E4; cursor: not-allowed; box-shadow: none; }
+
+    .guess-nudge { text-align: center; font-size: 0.76rem; color: var(--graphite-muted); margin-top: 5px; position: relative; z-index: 5; }
+
+    .reveal-card { text-align: center; animation: popIn 0.35s ease; position: relative; z-index: 5; }
+    .detective-rank {
+      display: inline-block; background: rgba(200, 150, 62, 0.22); border: 1px solid var(--brass);
+      color: #6B4B14; font-size: 0.78rem; font-weight: 700; padding: 3px 12px; border-radius: 20px; margin-bottom: 6px;
+    }
+    .sticker-free-wrap { padding: 4px 0 4px; margin: 0 auto; }
+    .sticker-preview { max-width: 280px; width: 100%; height: auto; margin: 0 auto; display: block; }
+    .sticker-disclaimer {
+      font-size: 0.72rem;
+      font-style: italic;
+      color: var(--graphite-muted);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .person-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 1.42rem; color: var(--wax-red); margin-bottom: 10px; }
+    .person-bio {
+      font-size: 0.92rem; background: var(--folder-card); padding: 12px 14px;
+      border-radius: 8px; border: 1px solid var(--border-folder); text-align: left; margin-bottom: 12px;
+    }
+
+    .evidence-accordion {
+      border: 1.5px dashed var(--wax-red); border-radius: 8px; background: #EFE8D8;
+      margin-bottom: 12px; text-align: left; overflow: hidden;
+    }
+    .evidence-summary {
+      padding: 10px 14px; font-weight: 700; font-size: 0.88rem; color: var(--wax-red);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; transition: background 0.2s;
+    }
+    .evidence-summary:hover { background: rgba(143, 36, 30, 0.06); }
+    .evidence-chevron { transition: transform 0.28s ease; }
+    .evidence-accordion.open .evidence-chevron { transform: rotate(180deg); }
+    .evidence-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.25s ease; padding: 0 14px; background: var(--folder-card); }
+    .evidence-accordion.open .evidence-body { max-height: 520px; padding: 10px 14px 12px; border-top: 1px dashed var(--border-folder); }
+    .evidence-list { padding-left: 18px; font-size: 0.85rem; color: var(--graphite); display: flex; flex-direction: column; gap: 6px; }
+    .evidence-list li::marker { color: var(--wax-red); font-weight: 700; }
+
+    .collection-notice {
+      font-size: 0.82rem; color: var(--graphite); background: rgba(18, 43, 36, 0.08);
+      border: 1px dashed rgba(18, 43, 36, 0.35); padding: 9px 12px; border-radius: 8px;
+    }
+
+    .zip-banner {
+      background: var(--bg-cloth); color: var(--folder-open); padding: 14px;
+      border-radius: 8px; margin-top: 10px; text-align: center; border: 1px solid var(--brass); position: relative; z-index: 5;
+    }
+    .btn-telegram-pack {
+      margin-top: 8px; margin-bottom: 4px; background: #24A1DE; color: #FFFFFF; border: none;
+      padding: 11px 18px; border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 700; font-size: 0.92rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(36, 161, 222, 0.35);
+    }
+    .btn-download-zip {
+      margin-top: 8px; background: var(--brass); color: var(--graphite); border: none;
+      padding: 10px 16px; border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    }
+
+    .stickers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; position: relative; z-index: 5; }
+    @media (max-width: 420px) { .stickers-grid { grid-template-columns: 1fr; } }
+
+    .sticker-card {
+      background: transparent; border: 1px dashed var(--border-folder); border-radius: 8px;
+      padding: 8px 10px 12px; text-align: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+    }
+    .sticker-card-zoom {
+      position: relative;
+      display: inline-block;
+      cursor: zoom-in;
+    }
+    .sticker-card img { width: 100%; max-width: 210px; height: auto; display: block; transition: transform 0.22s ease; }
+    .sticker-card-zoom:hover img { transform: scale(1.03); }
+    .sticker-card-zoom .sticker-zoom-badge {
+      right: 4px;
+      bottom: 28px;
+      width: 30px;
+      height: 30px;
+    }
+    .sticker-card-zoom:hover .sticker-zoom-badge {
+      background: var(--wax-red, #8F241E);
+      color: #F7F3E8;
+      transform: scale(1.08);
+    }
+    .btn-save-one {
+      margin-top: -18px; position: relative; z-index: 2;
+      background: var(--bg-cloth); color: #F7F3E8; border: 1px solid var(--brass);
+      padding: 7px 13px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: 0.2s;
+    }
+    .btn-save-one:hover {
+      background: var(--bg-cloth-deep);
+      color: #F7D794;
+      transform: translateY(-1px);
+    }
+
+    .reg-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; position: relative; z-index: 5; }
+    .reg-form input {
+      padding: 11px 12px; border: 1.5px solid var(--border-folder); border-radius: 8px;
+      font-family: 'IBM Plex Sans', sans-serif; font-size: 0.96rem; background: #fff; color: var(--graphite);
+    }
+    .btn-skip-reg {
+      background: transparent; border: 1px solid var(--border-folder); color: var(--graphite-muted);
+      padding: 10px; border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-skip-reg:hover { border-color: var(--wax-red); color: var(--wax-red); }
+    .btn-reset-progress {
+      background: transparent; border: 1px dashed rgba(143, 36, 30, 0.45); color: var(--wax-red);
+      padding: 8px 10px; border-radius: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-reset-progress:hover { background: rgba(143, 36, 30, 0.06); }
+
+    footer {
+      text-align: center; padding: 16px; font-size: 0.82rem; color: #CBD7D2;
+      border-top: 1px solid rgba(200, 150, 62, 0.25); background: var(--bg-cloth-deep);
+    }
+    footer p + p { margin-top: 4px; font-size: 0.75rem; opacity: 0.85; }
+  
+  /* Архівне віконце сповіщень та підтверджень */
+    .bureau-dialog-box {
+      max-width: 400px;
+      text-align: center;
+    }
+    .bureau-dialog-text {
+      font-size: 0.95rem;
+      color: var(--graphite);
+      margin: 12px 0 18px;
+      line-height: 1.5;
+      position: relative;
+      z-index: 5;
+    }
+    .bureau-dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      position: relative;
+      z-index: 5;
+    }
+    .bureau-dialog-actions button {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-dialog-confirm {
+      background: var(--wax-red);
+      color: var(--folder-open);
+      border: none;
+    }
+    .btn-dialog-confirm:hover { background: var(--wax-red-dark); }
+    .btn-dialog-cancel {
+      background: transparent;
+      border: 1px solid var(--border-folder);
+      color: var(--graphite-muted);
+    }
+    .btn-dialog-cancel:hover { border-color: var(--wax-red); color: var(--wax-red); }
+  /* Компактний контейнер стикера в картці розкритої справи + латунна лупа */
+    .dossier-sticker-wrap {
+      position: relative;
+      display: inline-block;
+      margin: 4px auto -24px; /* мінус знизу прибирає порожнє місце прозорого поля 512x512 */
+      cursor: zoom-in;
+      z-index: 5;
+    }
+    .dossier-sticker-wrap img {
+      display: block;
+      max-width: 245px;
+      width: 100%;
+      height: auto;
+      transition: transform 0.22s ease;
+    }
+    .dossier-sticker-wrap:hover img {
+      transform: scale(1.03);
+    }
+
+    /* Стилізована латунна кнопка-лупа в правому нижньому куті біля стикера */
+    .sticker-zoom-badge {
+      position: absolute;
+      right: 6px;
+      bottom: 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--folder-open, #F7F3E8);
+      border: 1.5px solid var(--brass, #C8963E);
+      color: var(--wax-red, #8F241E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .dossier-sticker-wrap:hover .sticker-zoom-badge {
+      background: var(--wax-red, #8F241E);
+      color: #F7F3E8;
+      transform: scale(1.08);
+    }
+
+    /* Примітка під стикером (ближче до плашки з цитатою) */
+    .sticker-disclaimer {
+      position: relative;
+      z-index: 6;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    /* Лайтбокс (збільшений перегляд стикера при натисканні) */
+    .sticker-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 19, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1300;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .sticker-lightbox.open {
+      display: flex;
+    }
+    .sticker-lightbox img {
+      max-width: min(490px, 90vw);
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 18px 35px rgba(0, 0, 0, 0.55));
+      animation: zoomInSticker 0.2s ease-out;
+    }
+    @keyframes zoomInSticker {
+      from { transform: scale(0.86); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div id="userBadge" class="badge-user" onclick="openRegModal()" title="Натисніть, щоб змінити ім'я або скинути прогрес">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span id="userBadgeText">Таємний агент</span>
+    </div>
+    <div class="controls-top">
+      <button class="btn-top" id="btnArchivist" onclick="openArchivistModal()" title="Спецдоступ до всіх фондів">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span id="archivistText">Архіваріус</span>
+      </button>
+      <button class="btn-top" id="soundToggle" onclick="toggleSound()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Звук</span>
+      </button>
+      <button class="btn-top" onclick="toggleFullScreen()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <span>Екран</span>
+      </button>
+    </div>
+  </div>
+  <div class="bureau-stamp">Детективне бюро 1917–1921 • Секретний фонд</div>
+  <h1>Таємний архів Української революції</h1>
+  <p class="subtitle">На вашому столі — 24 архівні папки. Щодня відкривайте підсвічену папку, гортайте сторінки доказів та розкрийте всі постаті, щоб отримати головний трофей Бюро.</p>
+</header>
+
+<div class="progress-box">
+  <div class="progress-info">
+    <div class="progress-text">
+      <span>Розсекречено справ у вашому досьє:</span>
+      <strong id="progressCount" style="color: var(--brass);">0 / 24</strong>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+  <button class="btn-reward" id="btnReward" onclick="openFinalReward()" disabled>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span id="btnRewardText">Таємна нагорода (0/24)</span>
+  </button>
+</div>
+
+<main>
+  <div class="desk-grid" id="adventGrid"></div>
+</main>
+
+<footer>
+  <p><strong>Створено Ольгою Герінбург + Gemini</strong></p>
+  <p>Використано ілюстративні та біографічні матеріали проєкту УІНП «100 облич Української революції»</p>
+  <p>Репліки на стикерах є художньою стилізацією за мотивами біографій постатей і не є їхніми документальними цитатами.</p>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-stack-stage">
+    <div class="modal" id="modalContent"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="regBackdrop" onclick="if(event.target.id==='regBackdrop' && state.regAsked) document.getElementById('regBackdrop').classList.remove('open')">
+  <div class="modal-stack-stage">
+    <div class="modal scrollable-modal">
+      <button class="modal-close" id="btnCloseReg" style="display:none;" onclick="document.getElementById('regBackdrop').classList.remove('open')">✕</button>
+      <div class="dossier-top">
+        <span class="archive-stamp">Картка дослідника</span>
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; color: var(--wax-red); margin-top: 6px;">Вітаємо у Детективному бюро!</h2>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--graphite-muted); text-align: center; position: relative; z-index: 5;">
+        Відлік 24 днів вашого розслідування розпочинається сьогодні. Введіть своє ім'я та прізвище, щоб фіксувати особистий прогрес, або оберіть режим інкогніто.
+      </p>
+      <form class="reg-form" onsubmit="saveStudent(event)">
+        <input type="text" id="inputStudentName" placeholder="Введіть прізвище та ім'я" maxlength="50" oninput="validateRegInput()">
+        <button type="submit" id="btnStartNamed" class="btn-reveal-person" disabled>Розпочати розслідування</button>
+        <button type="button" class="btn-skip-reg" onclick="skipRegistration()">Продовжити інкогніто</button>
+        <button type="button" class="btn-reset-progress" id="btnResetProgress" style="display:none;" onclick="resetAllProgress()">Скинути мій прогрес і почати заново</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="archivistBackdrop" onclick="if(event.target.id==='archivistBackdrop') closeArchivistModal()">
+  <div class="modal-stack-stage" style="max-width: 400px;">
+    <div class="modal scrollable-modal">
+      <button class="modal-close" onclick="closeArchivistModal()">✕</button>
+      <div class="dossier-top">
+        <span class="archive-stamp">Спецфонд бюро</span>
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; color: var(--wax-red); margin-top: 6px;">Доступ Архіваріуса</h2>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--graphite-muted); text-align: center; position: relative; z-index: 5;">
+        Введіть шифр-ключ, щоб зняти часові обмеження з усіх 24 архівних папок для перегляду.
+      </p>
+      <form class="reg-form" onsubmit="verifyArchivistCode(event)">
+        <input type="password" id="inputArchivistCode" placeholder="Введіть шифр-ключ" maxlength="20">
+        <div id="archivistError" style="color: var(--wax-red); font-size: 0.82rem; text-align: center; display: none;">Невірний шифр-ключ</div>
+        <button type="submit" id="btnArchivistSubmit" class="btn-reveal-person">Відімкнути всі фонди</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="dialogBackdrop" style="z-index: 1200;">
+  <div class="modal-stack-stage bureau-dialog-box">
+    <div class="modal scrollable-modal">
+      <div class="dossier-top">
+        <span class="archive-stamp" id="dialogStamp">Повідомлення бюро</span>
+      </div>
+      <p class="bureau-dialog-text" id="dialogMessage"></p>
+      <div class="bureau-dialog-actions" id="dialogActions"></div>
+    </div>
+  </div>
+</div>
+<div class="sticker-lightbox" id="stickerLightbox" onclick="closeStickerZoom()" title="Натисніть, щоб закрити">  <img id="stickerLightboxImg" src="" alt="Збільшений стикер">
+</div>
+<script>
+  function openStickerZoom(dataUrl) {
+    const lb = document.getElementById('stickerLightbox');
+    document.getElementById('stickerLightboxImg').src = dataUrl;
+    playPaperRustle('rustle');
+    lb.classList.add('open');
+  }
+
+  function closeStickerZoom() {
+    document.getElementById('stickerLightbox').classList.remove('open');
+    playPaperRustle('rustle');
+  }
+
+  function showBureauDialog(message, isConfirm = false, stampText = 'Повідомлення бюро') {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById('dialogBackdrop');
+      document.getElementById('dialogStamp').textContent = stampText;
+      document.getElementById('dialogMessage').textContent = message;
+      const actions = document.getElementById('dialogActions');
+
+      if (isConfirm) {
+        actions.innerHTML = `
+          <button type="button" class="btn-dialog-cancel" id="dlgCancel">Скасувати</button>
+          <button type="button" class="btn-dialog-confirm" id="dlgOk">Підтвердити</button>
+        `;
+        document.getElementById('dlgCancel').onclick = () => { backdrop.classList.remove('open'); resolve(false); };
+        document.getElementById('dlgOk').onclick = () => { backdrop.classList.remove('open'); resolve(true); };
+      } else {
+        actions.innerHTML = `
+          <button type="button" class="btn-dialog-confirm" id="dlgOk">Зрозуміло</button>
+        `;
+        document.getElementById('dlgOk').onclick = () => { backdrop.classList.remove('open'); resolve(true); };
+      }
+
+      playPaperRustle('rustle');
+      backdrop.classList.add('open');
+    });
+  }
+
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzm4Y95DCVXAFxNmxycNT_rmHMGfDx1T-VGK8-iVvY0lPigu52a4jbaDB1-5tOPruMsGQ/exec";
+  const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScBofKIoM50UnNbOl1miAa8Z_Hmt01MwPlEIW_qH9dUpBYH4A/formResponse";
+  let TELEGRAM_STICKERPACK_URL = "";
+
+  const FALLBACK_DATA = [
+    {
+      day: 1,
+      fact_1: "Народився у селі Мельники на Чигиринщині; під час Першої світової війни служив прапорщиком у російській армії та двічі був поранений.",
+      fact_2: "У 1918 році очолив загін самооборони, створений для захисту Мотронинського монастиря та навколишніх сіл від грабунків.",
+      fact_3: "Під його проводом селянська самооборона переросла у потужну повстанську республіку, що тримала оборону на території понад 25 сіл Черкащини.",
+      fact_4: "Боровся під чорним прапором із гаслом «Воля України або смерть!», успішно воюючи і проти денікінців, і проти більшовиків.",
+      fact_5: "Головний отаман Холодноярської республіки, який у квітні 1920 року під час оточення в хуторі Кресельці застрелився, щоб не здатися в полон.",
+      name: "Василь Чучупак (1895–1920)",
+      bio: "Вчитель, прапорщик, головний отаман Холодного Яру (1919–1920). Організатор легендарного повстанського руху на Черкащині, який став символом незламного опору окупантам.",
+      image: "img/chuchupak.jpg",
+      sticker_phrase: "А ти точно тримаєш стрій?"
+    },
+    {
+      day: 5,
+      fact_1: "Походив із родини священника на Буковині; військову освіту здобув у Чугуївському піхотному юнкерському училищі на Харківщині.",
+      fact_2: "Наприкінці 1917 року сформував із добровольців 1-й Український республіканський полк, який одним із перших став на захист Центральної Ради.",
+      fact_3: "У квітні 1918 року очолив блискавичну військову операцію: його група форсувала Сиваш, вибила більшовиків із Джанкоя та визволила Сімферополь і Бахчисарай.",
+      fact_4: "Під його командуванням українські війська випередили німецьких союзників і підняли українські прапори над Кримом та кораблями Чорноморського флоту.",
+      fact_5: "Легендарний полковник Армії УНР, командувач Кримської групи та Запорізького корпусу, якого у 1919 році розстріляли за вироком військово-польового суду.",
+      name: "Петро Болбочан (1883–1919)",
+      bio: "Талановитий воєначальник Армії УНР, полковник, командувач Кримського походу 1918 року та командир Запорізького корпусу. Символ військової честі, дисципліни та блискавичної стратегії.",
+      image: "img/bolbochan.jpg",
+      sticker_phrase: "Крим? Беремо!"
+    }
+  ];
+
+  const WIDE_DAYS   = [1, 8, 15, 20, 24];
+  const DESK_ORDER  = [
+    7, 14, 1, 2, 19,
+    11, 4, 22, 16, 8,
+    15, 9, 5, 13, 3,
+    18, 23, 20, 12, 6,
+    21, 10, 17, 24
+  ];
+  const DESK_ANGLES = [-1.7, 1.3, -0.9, 1.8, -1.5, 1.1, -1.4, 1.6, -0.8, 1.2, -1.1, 1.4, -1.3, 1.6, -0.9, 1.8, -1.5, 0.8, -1.7, 1.0, -1.2, 1.4, -1.6, 0.9];
+  const DESK_SCALES = [0.97, 1.02, 1.01, 1.01, 0.98, 0.96, 0.95, 1.02, 0.97, 1.01, 1.01, 1.03, 0.98, 0.95, 1.01, 0.97, 1.02, 1.00, 1.00, 1.03, 0.97, 0.95, 1.01, 1.01];
+  const LOCKED_STATUSES = ["Опечатано", "Справу засекречено", "Очікує розкриття"];
+
+  let adventItems = [];
+  let stickerCache = {};
+  let soundEnabled = true;
+  let activeCluePage = {};
+
+  let state = JSON.parse(localStorage.getItem('ukr_rev_bureau_v8') || '{}');
+  if (!state.solved) state.solved = [];
+  if (!state.clues) state.clues = {};
+  if (!state.solvedAtClue) state.solvedAtClue = {};
+
+  function getTodayLocalStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  if (!state.firstVisitDate) {
+    state.firstVisitDate = getTodayLocalStr();
+    localStorage.setItem('ukr_rev_bureau_v8', JSON.stringify(state));
+  }
+
+  function saveState() {
+    localStorage.setItem('ukr_rev_bureau_v8', JSON.stringify(state));
+  }
+
+  function getUnlockedDaysCount() {
+    if (state.archivistMode) return 24;
+    const start = new Date(state.firstVisitDate + 'T00:00:00');
+    const now = new Date(getTodayLocalStr() + 'T00:00:00');
+    const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+    return Math.max(1, Math.min(24, diffDays + 1));
+  }
+
+  let audioCtx = null;
+  function playPaperRustle(type = 'rustle') {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const duration = type === 'reveal' ? 0.42 : 0.24;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(type === 'reveal' ? 1400 : 1850, now);
+      filter.frequency.exponentialRampToValueAtTime(type === 'reveal' ? 2600 : 950, now + duration);
+      filter.Q.value = 1.4;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(type === 'reveal' ? 0.28 : 0.22, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      noise.start(now); noise.stop(now + duration);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggle').querySelector('span').textContent = soundEnabled ? 'Звук' : 'Тиша';
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  }
+
+  // ==========================================
+  // 4. ГЕНЕРАТОР ФІГУРНОГО DIE-CUT СТИКЕРА
+  //    (Точне коло по краю шаблону УІНП + сургучно-червона плашка)
+  // ==========================================
+  function wrapBannerText(ctx, text, maxWidth) {
+    const words = text.split(' ');
+    const lines = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? current + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.slice(0, 2);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderDieCutSticker(imgOrNull, personName, phraseText) {
+    const W = 512;
+    const H = 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Розміщуємо вихідний квадратний портрет (404x404) так, щоб зверху був запас під білу рамку
+    const imgSize = 404;
+    const imgX = (W - imgSize) / 2 + 12; // легке зміщення вправо, щоб візуально відцентрувати «вісімку» на полотні
+    const imgY = 24;
+
+    // Точні координати «вісімки» у відносних координатах зображення (objectBoundingBox):
+    // 1) Велике коло з портретом: обрізає внутрішню товсту білу дугу УІНП, роблячи контур рівним з усіх боків
+    const cx1 = imgX + imgSize * 0.354;
+    const cy1 = imgY + imgSize * 0.405;
+    const r1  = imgSize * 0.352;
+
+    // 2) Мале червоне коло «100 років боротьби»: точний збіг із червоним значком
+    const cx2 = imgX + imgSize * 0.542;
+    const cy2 = imgY + imgSize * 0.715;
+    const r2  = imgSize * 0.166;
+
+    // Параметри бордової плашки з цитатою — щільно накладається на нижній край «вісімки» (без відриву)
+    const rawPhrase = (phraseText || personName.replace(/\s*\(.*?\)\s*/g, '')).replace(/^«|»$/g, '').trim();
+    ctx.font = '800 24px "IBM Plex Sans", -apple-system, sans-serif';
+    const lines = wrapBannerText(ctx, rawPhrase, 404);
+
+    const bannerW = 436;
+    const bannerH = lines.length > 1 ? 84 : 60;
+    const bannerCenterX = 256;
+    const bannerCenterY = 379; // Перекриває стик між портретом, печаткою «100» та плашкою без виїмки
+    const bannerAngle = -2 * (Math.PI / 180);
+
+    function drawBannerShape(targetCtx, expand = 0) {
+      targetCtx.save();
+      targetCtx.translate(bannerCenterX, bannerCenterY);
+      targetCtx.rotate(bannerAngle);
+      roundRectPath(
+        targetCtx,
+        -bannerW / 2 - expand,
+        -bannerH / 2 - expand,
+        bannerW + expand * 2,
+        bannerH + expand * 2,
+        14 + expand
+      );
+      targetCtx.fill();
+      targetCtx.restore();
+    }
+
+    // 1. Єдиний суцільний білий die-cut контур навколо всієї наліпки («вісімка» + прикріплена стрічка)
+    const borderPad = 9;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx1, cy1, r1 + borderPad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx2, cy2, r2 + borderPad, 0, Math.PI * 2);
+    ctx.fill();
+    drawBannerShape(ctx, borderPad);
+    ctx.restore();
+
+    // Чиста біла заливка контуру без внутрішніх швів
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx1, cy1, r1 + borderPad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx2, cy2, r2 + borderPad, 0, Math.PI * 2);
+    ctx.fill();
+    drawBannerShape(ctx, borderPad);
+
+    // 2. Обрізаємо фото строго по масці-«вісімці» (0.39/0.41/0.39 + 0.57/0.72/0.175)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx1, cy1, r1, 0, Math.PI * 2);
+    ctx.arc(cx2, cy2, r2, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (imgOrNull) {
+      ctx.drawImage(imgOrNull, imgX, imgY, imgSize, imgSize);
+    } else {
+      const grad = ctx.createRadialGradient(cx1, cy1, 20, cx1, cy1, r1);
+      grad.addColorStop(0, '#EFE8D8');
+      grad.addColorStop(1, '#D6C8AE');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const initials = personName
+        .replace(/\s*\(.*?\)\s*/g, '')
+        .split(' ')
+        .map(w => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+      ctx.fillStyle = '#8F241E';
+      ctx.font = '800 88px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, cx1, cy1 - 4);
+    }
+    ctx.restore();
+
+    // Фірмова бордова дуга УІНП по лівому/нижньому краю кола портрета (не доходить до значка «100»)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx1, cy1, r1 - 2.5, Math.PI * 0.62, Math.PI * 1.42);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#7E3538';
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Прикріплена бордова цитата (#8F241E) з золотою внутрішньою рамкою (#C8963E) і кремовим текстом (#F7F3E8)
+    ctx.save();
+    ctx.translate(bannerCenterX, bannerCenterY);
+    ctx.rotate(bannerAngle);
+
+    ctx.fillStyle = '#8F241E';
+    roundRectPath(ctx, -bannerW / 2, -bannerH / 2, bannerW, bannerH, 12);
+    ctx.fill();
+
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#C8963E';
+    roundRectPath(ctx, -bannerW / 2 + 5, -bannerH / 2 + 5, bannerW - 10, bannerH - 10, 8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F7F3E8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 24px "IBM Plex Sans", -apple-system, sans-serif';
+
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], 0, 1);
+    } else {
+      ctx.fillText(lines[0], 0, -16);
+      ctx.fillText(lines[1], 0, 17);
+    }
+    ctx.restore();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function loadImageWithFallbackExt(rawUrl) {
+    return new Promise((resolve) => {
+      if (!rawUrl) {
+        resolve(null);
+        return;
+      }
+      const cleanUrl = rawUrl.trim();
+      const candidates = [cleanUrl];
+      if (/\.jpg$/i.test(cleanUrl)) {
+        candidates.push(cleanUrl.replace(/\.jpg$/i, '.png'));
+      } else if (/\.png$/i.test(cleanUrl)) {
+        candidates.push(cleanUrl.replace(/\.png$/i, '.jpg'));
+      } else {
+        candidates.push(cleanUrl + '.jpg', cleanUrl + '.png');
+      }
+
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) {
+          resolve(null);
+          return;
+        }
+        const url = candidates[idx++];
+        const img = new Image();
+        if (/^https?:\/\//i.test(url)) {
+          img.crossOrigin = "anonymous";
+        }
+        img.onload = () => resolve(img);
+        img.onerror = () => tryNext();
+        img.src = url;
+      }
+      tryNext();
+    });
+  }
+
+  async function buildChatSticker(imgUrl, personName, phraseText) {
+    const cacheKey = `${imgUrl}|${personName}|${phraseText}`;
+    if (stickerCache[cacheKey]) {
+      return stickerCache[cacheKey];
+    }
+
+    const loadedImg = await loadImageWithFallbackExt(imgUrl);
+    try {
+      const res = renderDieCutSticker(loadedImg, personName, phraseText);
+      stickerCache[cacheKey] = res;
+      return res;
+    } catch (err) {
+      const fallbackRes = renderDieCutSticker(null, personName, phraseText);
+      stickerCache[cacheKey] = fallbackRes;
+      return fallbackRes;
+    }
+  }
+
+  // ==========================================
+  // 5. ЗАВАНТАЖЕННЯ ДАНИХ ТА НАДІЙНА ФІКСАЦІЯ ПРОХОДЖЕНЬ
+  // ==========================================
+  async function loadAdventData() {
+    if (APPS_SCRIPT_URL) {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const payload = await res.json();
+        const list = Array.isArray(payload) ? payload : (payload.items || []);
+        if (!Array.isArray(payload) && payload.telegram_pack_url) {
+          TELEGRAM_STICKERPACK_URL = payload.telegram_pack_url;
+        }
+        if (list.length > 0) {
+          adventItems = list;
+          renderGrid();
+          return;
+        }
+      } catch (e) {
+        console.warn("Використовуються резервні локальні дані:", e);
+      }
+    }
+    adventItems = FALLBACK_DATA;
+    renderGrid();
+  }
+
+  function sendStatToGoogleForm(caseDay) {
+    if (state.isAnonymous || !state.studentName || state.studentName === 'Таємний агент') return;
+
+    const student = state.studentName;
+    const caseLabel = `Справа №${caseDay}`;
+
+    // 1. Прямий fetch у Google Форму (працює без блокування iframe)
+    try {
+      const formBody = new URLSearchParams();
+      formBody.append('entry.1452723875', student);
+      formBody.append('entry.12788799', caseLabel);
+
+      fetch(GOOGLE_FORM_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: formBody.toString()
+      }).catch(() => {});
+    } catch (e) {}
+
+    // 2. Дублюючий запит у Apps Script (якщо в скрипті додано обробку ?action=log)
+    try {
+      if (APPS_SCRIPT_URL) {
+        const logUrl = `${APPS_SCRIPT_URL}?action=log&name=${encodeURIComponent(student)}&case=${encodeURIComponent(caseLabel)}`;
+        fetch(logUrl, { mode: 'no-cors' }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  // ==========================================
+  // 6. СТІЛ ДЕТЕКТИВА: BENTO-СІТКА
+  // ==========================================
+  function getFolderArtifacts(day) {
+    const hasClip = (day % 3 === 1);
+    const hasSheet = (day % 2 === 0);
+    let stampHtml = '';
+    if (day % 5 === 1) stampHtml = `<span class="tactile-stamp stamp-red">Цілком таємно</span>`;
+    else if (day % 5 === 3) stampHtml = `<span class="tactile-stamp stamp-ink">Архів УНР</span>`;
+    else if (day % 5 === 4) stampHtml = `<span class="tactile-stamp stamp-red">До справи</span>`;
+    return {
+      hasClip, hasSheet, stampHtml,
+      clipHtml: hasClip ? `<span class="paperclip-artifact"></span>` : ''
+    };
+  }
+
+  async function renderGrid() {
+    const grid = document.getElementById('adventGrid');
+    grid.innerHTML = '';
+    const unlockedLimit = getUnlockedDaysCount();
+
+    let activeHighlightDay = null;
+    for (let d = unlockedLimit; d >= 1; d--) {
+      const item = adventItems.find(i => Number(i.day) === d);
+      const hasReadyContent = item && Boolean(item.fact_1);
+      if (hasReadyContent && !state.solved.includes(d)) {
+        activeHighlightDay = d;
+        break;
+      }
+    }
+
+    for (let idx = 0; idx < DESK_ORDER.length; idx++) {
+      const day = DESK_ORDER[idx];
+      const angle = DESK_ANGLES[idx % DESK_ANGLES.length];
+      const scale = DESK_SCALES[idx % DESK_SCALES.length];
+      const isWide = WIDE_DAYS.includes(day);
+      const artifacts = getFolderArtifacts(day);
+
+      const item = adventItems.find(i => Number(i.day) === day);
+      const hasReadyContent = item && Boolean(item.fact_1);
+      const solved = state.solved.includes(day) && hasReadyContent;
+      const available = (day <= unlockedLimit) && hasReadyContent;
+      const isHighlight = (day === activeHighlightDay);
+
+      const statusClass = solved ? 'solved' : (available ? 'available' : 'locked');
+      const wrapper = document.createElement('div');
+      wrapper.className = `folder-wrapper ${statusClass}${isWide ? ' wide-folder' : ''}${isHighlight ? ' current-highlight' : ''}${artifacts.hasSheet ? ' has-sheet' : ''}`;
+      wrapper.style.setProperty('--rot', `${angle}deg`);
+      wrapper.style.setProperty('--scl', `${scale}`);
+
+      if (solved && item) {
+        const stickerUrl = await buildChatSticker(item.image, item.name, item.sticker_phrase || item.quote);
+        const shortName = item.name.replace(/\s*\(.*?\)\s*/g, '');
+        if (isWide) {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">День ${day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <img src="${stickerUrl}" class="folder-thumb" alt="${shortName}">
+              <div class="wide-info-col">
+                <div class="folder-label">${shortName}</div>
+                <div class="wide-subnote">Справу розсекречено • Натисніть для перегляду</div>
+              </div>
+            </div>
+          `;
+        } else {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">День ${day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <img src="${stickerUrl}" class="folder-thumb" alt="${shortName}">
+              <div class="folder-label">${shortName}</div>
+            </div>
+          `;
+        }
+        wrapper.onclick = () => { playPaperRustle('rustle'); openDayModal(day); };
+      } else if (available && item) {
+        if (isWide) {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">${isHighlight ? 'Активна №' + day : 'Справа №' + day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <div class="folder-day-num">${day}</div>
+              <div class="wide-info-col">
+                <div class="folder-label" style="color: var(--wax-red);">${isHighlight ? 'Сьогоднішня справа' : 'Досьє відкрито'}</div>
+                <div class="wide-subnote">Зніміть сургучні печатки та впізнайте постать</div>
+              </div>
+              <div class="wax-seal-mini" title="Відкрити архівну папку">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </div>
+            </div>
+          `;
+        } else {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">${isHighlight ? 'Активна №' + day : 'Справа №' + day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <div class="folder-day-num">${day}</div>
+              <div class="wax-seal-mini" title="Відкрити архівну папку">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </div>
+              <div class="folder-label" style="color: var(--wax-red);">${isHighlight ? 'Сьогоднішня' : 'Відкрити'}</div>
+            </div>
+          `;
+        }
+        wrapper.onclick = () => { playPaperRustle('rustle'); openDayModal(day); };
+      } else {
+        const lockedStatus = LOCKED_STATUSES[day % LOCKED_STATUSES.length];
+        if (isWide) {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">День ${day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <div class="folder-day-num">${day}</div>
+              <div class="wide-info-col">
+                <div class="folder-label" style="font-weight: 600;">${lockedStatus}</div>
+                <div class="wide-subnote">Секретний фонд • Справа №${day}</div>
+              </div>
+              <div style="color: var(--graphite-muted); opacity: 0.72;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+            </div>
+          `;
+        } else {
+          wrapper.innerHTML = `
+            ${artifacts.clipHtml}
+            <div class="folder-tab">День ${day}</div>
+            <div class="folder-body">
+              ${artifacts.stampHtml}
+              <div class="folder-day-num">${day}</div>
+              <div style="color: var(--graphite-muted); opacity: 0.72;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <div class="folder-label" style="font-weight: 600;">${lockedStatus}</div>
+            </div>
+          `;
+        }
+        wrapper.onclick = () => {
+          wrapper.classList.remove('shake-now');
+          void wrapper.offsetWidth;
+          wrapper.classList.add('shake-now');
+        };
+      }
+      grid.appendChild(wrapper);
+    }
+    updateProgressUI();
+  }
+
+  function updateProgressUI() {
+    const count = state.solved.length;
+    document.getElementById('progressCount').textContent = `${count} / 24`;
+    document.getElementById('progressFill').style.width = `${(count / 24) * 100}%`;
+
+    const btnReward = document.getElementById('btnReward');
+    const btnText = document.getElementById('btnRewardText');
+    if (count >= 24 || state.archivistMode) {
+      btnReward.disabled = false;
+      btnText.textContent = `Відкрити таємну нагороду!`;
+    } else {
+      btnReward.disabled = true;
+      btnText.textContent = `Таємна нагорода (${count}/24)`;
+    }
+  }
+
+  // ==========================================
+  // 7. ВІКНО СПРАВИ ТА ПЕРЕГОРТАННЯ АРКУШІВ
+  // ==========================================
+  async function openDayModal(day) {
+    const item = adventItems.find(i => Number(i.day) === day);
+    if (!item || !item.fact_1) return;
+
+    if (state.solved.includes(day)) {
+      await renderSolvedView(item);
+    } else {
+      if (!activeCluePage[day]) activeCluePage[day] = state.clues[day] || 1;
+      renderDetectiveView(item, false);
+    }
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function renderDetectiveView(item, animateSlideIn = false) {
+    const day = Number(item.day);
+    const maxOpened = state.clues[day] || 1;
+    const facts = [item.fact_1, item.fact_2, item.fact_3, item.fact_4, item.fact_5].filter(Boolean);
+    const total = facts.length;
+
+    let current = activeCluePage[day] || maxOpened;
+    if (current > maxOpened) current = maxOpened;
+    if (current < 1) current = 1;
+    activeCluePage[day] = current;
+
+    const tabsHtml = facts.map((_, idx) => {
+      const pageNum = idx + 1;
+      const isOpened = pageNum <= maxOpened;
+      const isActive = pageNum === current;
+      const cls = isActive ? 'page-tab active' : (isOpened ? 'page-tab opened' : 'page-tab locked-tab');
+      return `<button class="${cls}" ${isOpened ? `onclick="animateAndSwitchPage(${day}, ${pageNum})"` : 'disabled'} title="${isOpened ? 'Аркуш ' + pageNum : 'Печатку ще не знято'}">${pageNum}</button>`;
+    }).join('');
+
+    const hasNextSealed = maxOpened < total;
+    const isViewingLastOpened = current === maxOpened;
+
+    let rightActionHtml = '';
+    if (hasNextSealed && isViewingLastOpened) {
+      rightActionHtml = `
+        <button class="btn-unseal" onclick="unsealNextPage(${day})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Зняти печатку №${maxOpened + 1}</span>
+        </button>
+      `;
+    } else if (current < maxOpened) {
+      rightActionHtml = `<button class="btn-sheet-nav" onclick="animateAndSwitchPage(${day}, ${current + 1})">Вперед →</button>`;
+    } else {
+      rightActionHtml = `<span style="font-size: 0.76rem; color: var(--graphite-muted);">Усі докази відкрито</span>`;
+    }
+
+    const modal = document.getElementById('modalContent');
+    modal.className = 'modal dossier-fixed';
+    modal.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="dossier-top">
+        <div class="archive-stamp">Архівна справа №${day}</div>
+        <div class="vintage-silhouette">
+          <svg width="46" height="54" viewBox="0 0 64 76" fill="#2D3748">
+            <ellipse cx="32" cy="24" rx="11" ry="13"/>
+            <path d="M27 35h10v7H27z"/>
+            <path d="M11 68c2-15 10-22 21-22s19 7 21 22H11z"/>
+            <path d="M25 46l7 10 7-10" fill="none" stroke="#F5F0E4" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <h2 class="who-title">Хто я?</h2>
+        <div class="page-tabs">${tabsHtml}</div>
+      </div>
+
+      <div class="sheet-container">
+        <div class="sheet-meta">
+          <span>Аркуш справи №${current} із ${total}</span>
+          <span>Розсекречено: ${maxOpened}/${total}</span>
+        </div>
+        <div class="sheet-body ${animateSlideIn ? 'slide-in-right' : ''}" id="sheetBodyContent">
+          <p>${facts[current - 1]}</p>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-sheet-nav" onclick="animateAndSwitchPage(${day}, ${current - 1})" ${current <= 1 ? 'disabled' : ''}>← Назад</button>
+          ${rightActionHtml}
+        </div>
+      </div>
+
+      <div>
+        <button class="btn-reveal-person" onclick="solvePerson(${day})">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          <span>Встановити особу</span>
+        </button>
+        <div class="guess-nudge">Вже здогадалися? Відкривайте відповідь одразу!</div>
+      </div>
+    `;
+  }
+
+  function animateAndSwitchPage(day, targetPage) {
+    if (targetPage === activeCluePage[day]) return;
+    playPaperRustle('rustle');
+    const bodyEl = document.getElementById('sheetBodyContent');
+    if (bodyEl) {
+      bodyEl.classList.add('slide-out-left');
+      setTimeout(() => {
+        activeCluePage[day] = targetPage;
+        const item = adventItems.find(i => Number(i.day) === day);
+        renderDetectiveView(item, true);
+      }, 190);
+    } else {
+      activeCluePage[day] = targetPage;
+      const item = adventItems.find(i => Number(i.day) === day);
+      renderDetectiveView(item, true);
+    }
+  }
+
+  function unsealNextPage(day) {
+    playPaperRustle('rustle');
+    const next = (state.clues[day] || 1) + 1;
+    const bodyEl = document.getElementById('sheetBodyContent');
+    if (bodyEl) {
+      bodyEl.classList.add('slide-out-left');
+      setTimeout(() => {
+        state.clues[day] = next;
+        activeCluePage[day] = next;
+        saveState();
+        const item = adventItems.find(i => Number(i.day) === day);
+        renderDetectiveView(item, true);
+      }, 190);
+    } else {
+      state.clues[day] = next;
+      activeCluePage[day] = next;
+      saveState();
+      const item = adventItems.find(i => Number(i.day) === day);
+      renderDetectiveView(item, true);
+    }
+  }
+
+  function getDetectiveRankLabel(cluesUsed) {
+    if (cluesUsed <= 2) return `Блискуча дедукція! Розкрито за ${cluesUsed} підказк${cluesUsed === 1 ? 'ою' : 'ами'}`;
+    if (cluesUsed <= 4) return `Справу розкрито! Використано ${cluesUsed} підказки`;
+    return `Особу встановлено за всіма 5 доказами`;
+  }
+
+  async function solvePerson(day) {
+    playPaperRustle('reveal');
+    const cluesUsed = state.clues[day] || 1;
+    if (!state.solved.includes(day)) {
+      state.solved.push(day);
+      state.solvedAtClue[day] = cluesUsed;
+      saveState();
+      sendStatToGoogleForm(day);
+    }
+    const item = adventItems.find(i => Number(i.day) === day);
+    await renderSolvedView(item);
+    renderGrid();
+  }
+
+  async function renderSolvedView(item) {
+    const day = Number(item.day);
+    const phrase = item.sticker_phrase || item.quote || '';
+    const stickerUrl = await buildChatSticker(item.image, item.name, phrase);
+    const cluesUsed = state.solvedAtClue[day] || state.clues[day] || 5;
+    const rankText = getDetectiveRankLabel(cluesUsed);
+    const allFacts = [item.fact_1, item.fact_2, item.fact_3, item.fact_4, item.fact_5].filter(Boolean);
+
+    const modal = document.getElementById('modalContent');
+    modal.className = 'modal scrollable-modal';
+    modal.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="reveal-card">
+        <div class="archive-stamp">Особу встановлено • Справа №${day}</div>
+        <div><span class="detective-rank">${rankText}</span></div>
+        <div class="dossier-sticker-wrap" onclick="openStickerZoom(this.querySelector('img').src)" title="Роздивитися ближче">
+          <img src="${stickerUrl}" class="sticker-preview" alt="${item.name}">
+          <span class="sticker-zoom-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </span>
+        </div>
+        <div class="sticker-disclaimer">* Репліка на стикері є художньою стилізацією за мотивами біографії постаті,<br>а не документальною цитатою.</div>
+        <h2 class="person-name">${item.name}</h2>
+        <div class="person-bio">${item.bio}</div>
+
+        <div class="evidence-accordion" id="evidenceAccordion">
+          <div class="evidence-summary" onclick="toggleEvidenceAccordion()">
+            <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px; color: var(--wax-red);"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Усі матеріали справи (${allFacts.length} доказів)</span>
+            <svg class="evidence-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="evidence-body">
+            <ol class="evidence-list">
+              ${allFacts.map(f => `<li>${f}</li>`).join('')}
+            </ol>
+          </div>
+        </div>
+
+        <div class="collection-notice">
+          Досьє збережено в особистому сейфі (<strong>${state.solved.length} / 24</strong>). Зберіть усі 24 справи, щоб отримати головний трофей розслідування!
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleEvidenceAccordion() {
+    playPaperRustle('rustle');
+    const acc = document.getElementById('evidenceAccordion');
+    if (acc) acc.classList.toggle('open');
+  }
+
+  // ==========================================
+  // 8. ФІНАЛЬНИЙ ТРОФЕЙ
+  // ==========================================
+  async function openFinalReward() {
+    playPaperRustle('reveal');
+
+    const telegramButtonHtml = TELEGRAM_STICKERPACK_URL
+      ? `<div style="margin-bottom: 10px;">
+           <a href="${TELEGRAM_STICKERPACK_URL}" target="_blank" rel="noopener" class="btn-telegram-pack" onclick="playPaperRustle('reveal')">
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+             <span>Додати готовий стикерпак у Telegram</span>
+           </a>
+         </div>`
+      : '';
+
+    const modal = document.getElementById('modalContent');
+    modal.className = 'modal scrollable-modal';
+    modal.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="dossier-top">
+        <div class="archive-stamp">Головний трофей бюро</div>
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; color: var(--wax-red); margin-top: 6px;">Ексклюзивний стикерпак розкрито!</h2>
+        <p style="font-size: 0.86rem; color: var(--graphite-muted);">Усі наліпки підготовлені у форматі PNG (512×512 без фону).<br>Репліки на стикерах є художньою стилізацією за мотивами біографій постатей і не є їхніми документальними цитатами.</p>
+      </div>
+      <div class="zip-banner">
+        ${telegramButtonHtml}
+        <div style="font-weight: 600; font-size: 0.9rem;">Повний набір стикерів<br>(PNG без фону для будь-якого месенджера)</div>
+        <button class="btn-download-zip" id="btnZip" onclick="downloadAllAsZip()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Завантажити весь стикерпак (.zip)</span>
+        </button>
+      </div>
+      <div class="stickers-grid" id="stickersGallery">Формуємо вашу колекцію...</div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+
+    const gallery = document.getElementById('stickersGallery');
+    gallery.innerHTML = '';
+
+    const readyItems = adventItems.filter(i => Boolean(i.fact_1));
+    const daysToShow = (state.archivistMode || state.solved.length === 0)
+      ? readyItems.map(i => Number(i.day)).sort((a, b) => a - b)
+      : state.solved.sort((a, b) => a - b);
+
+    for (const day of daysToShow) {
+      const item = readyItems.find(i => Number(i.day) === day);
+      if (!item) continue;
+      const stickerUrl = await buildChatSticker(item.image, item.name, item.sticker_phrase || item.quote);
+      const cleanFileName = `${day}_${item.name.replace(/\s*\(.*?\)\s*/g, '').replace(/\s+/g, '_')}.png`;
+
+      const card = document.createElement('div');
+      card.className = 'sticker-card';
+      card.innerHTML = `
+        <div class="sticker-card-zoom" onclick="openStickerZoom(this.querySelector('img').src)" title="Роздивитися ближче">
+          <img src="${stickerUrl}" alt="${item.name}">
+          <span class="sticker-zoom-badge" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </span>
+        </div>
+        <a href="${stickerUrl}" download="${cleanFileName}" class="btn-save-one" onclick="playPaperRustle('reveal')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Зберегти PNG</span>
+        </a>
+      `;
+      gallery.appendChild(card);
+    }
+  }
+
+  async function downloadAllAsZip() {
+    const btn = document.getElementById('btnZip');
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<span>Архівуємо стикери...</span>';
+    btn.disabled = true;
+
+    try {
+      const zip = new JSZip();
+      const folder = zip.folder("100_oblych_UNR_stickers");
+      const readyItems = adventItems.filter(i => Boolean(i.fact_1));
+      const daysToPack = (state.archivistMode || state.solved.length === 0)
+        ? readyItems.map(i => Number(i.day)).sort((a, b) => a - b)
+        : state.solved.sort((a, b) => a - b);
+
+      for (const day of daysToPack) {
+        const item = readyItems.find(i => Number(i.day) === day);
+        if (!item) continue;
+        const dataUrl = await buildChatSticker(item.image, item.name, item.sticker_phrase || item.quote);
+        const base64Data = dataUrl.split(',')[1];
+        const fileName = `${String(day).padStart(2, '0')}_${item.name.replace(/\s*\(.*?\)\s*/g, '').replace(/\s+/g, '_')}.png`;
+        folder.file(fileName, base64Data, { base64: true });
+      }
+
+      const content = await zip.generateAsync({ type: "blob" });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(content);
+      link.download = "Stikerpak_Ukrainska_Revolyutsiya.zip";
+      link.click();
+      playPaperRustle('reveal');
+    } catch (e) {
+      await showBureauDialog('Не вдалося сформувати ZIP-архів. Ви можете зберегти стикери окремо нижче.', false, 'Увага архіву');
+    }
+
+    btn.innerHTML = originalHtml;
+    btn.disabled = false;
+  }
+
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  function closeModalOnBackdrop(e) { if (e.target.id === 'modalBackdrop') closeModal(); }
+
+  // ==========================================
+  // 9. КАРТКА ДОСЛІДНИКА ТА АРХІВАРІУС
+  // ==========================================
+  function validateRegInput() {
+    const input = document.getElementById('inputStudentName');
+    const btn = document.getElementById('btnStartNamed');
+    btn.disabled = input.value.trim().length < 2;
+  }
+
+  function openRegModal() {
+    const input = document.getElementById('inputStudentName');
+    input.value = (!state.isAnonymous && state.studentName && state.studentName !== 'Таємний агент') ? state.studentName : '';
+    validateRegInput();
+    document.getElementById('btnCloseReg').style.display = state.regAsked ? 'flex' : 'none';
+    document.getElementById('btnResetProgress').style.display = (state.solved && state.solved.length > 0) ? 'block' : 'none';
+    document.getElementById('regBackdrop').classList.add('open');
+  }
+
+  async function resetAllProgress() {
+  const confirmed = await showBureauDialog('Скинути всі розсекречені справи і розпочати розслідування з нуля?', true, 'Скидання досьє');
+  if (!confirmed) return;    
+  localStorage.removeItem('ukr_rev_bureau_v8');
+    state = {
+      solved: [],
+      clues: {},
+      solvedAtClue: {},
+      firstVisitDate: getTodayLocalStr(),
+      studentName: state.studentName || 'Таємний агент',
+      isAnonymous: Boolean(state.isAnonymous),
+      regAsked: true,
+      archivistMode: Boolean(state.archivistMode)
+    };
+    activeCluePage = {};
+    saveState();
+    document.getElementById('regBackdrop').classList.remove('open');
+    renderGrid();
+  }
+
+  function saveStudent(e) {
+    e.preventDefault();
+    const val = document.getElementById('inputStudentName').value.trim();
+    if (val.length < 2) return;
+
+    state.studentName = val;
+    state.isAnonymous = false;
+    state.regAsked = true;
+    saveState();
+    updateUserBadge();
+    document.getElementById('regBackdrop').classList.remove('open');
+  }
+
+  function skipRegistration() {
+    state.studentName = 'Таємний агент';
+    state.isAnonymous = true;
+    state.regAsked = true;
+    saveState();
+    updateUserBadge();
+    document.getElementById('regBackdrop').classList.remove('open');
+  }
+
+  function updateUserBadge() {
+    const label = state.studentName || 'Таємний агент';
+    document.getElementById('userBadgeText').textContent = label;
+  }
+
+  function openArchivistModal() {
+    if (state.archivistMode) {
+      state.archivistMode = false;
+      saveState();
+      updateArchivistUI();
+      renderGrid();
+      return;
+    }
+    document.getElementById('inputArchivistCode').value = '';
+    document.getElementById('archivistError').style.display = 'none';
+    document.getElementById('archivistBackdrop').classList.add('open');
+  }
+
+  function closeArchivistModal() { document.getElementById('archivistBackdrop').classList.remove('open'); }
+
+  async function verifyArchivistCode(e) {
+    e.preventDefault();
+    const code = document.getElementById('inputArchivistCode').value.trim();
+    if (!code) return;
+
+    const btn = document.getElementById('btnArchivistSubmit');
+    const errEl = document.getElementById('archivistError');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Перевірка шифру...';
+
+    try {
+      const url = `${APPS_SCRIPT_URL}?action=check_pass&pass=${encodeURIComponent(code)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.valid) {
+        state.archivistMode = true;
+        saveState();
+        updateArchivistUI();
+        closeArchivistModal();
+        renderGrid();
+      } else {
+        errEl.style.display = 'block';
+      }
+    } catch (err) {
+      if (code === '1918') {
+        state.archivistMode = true;
+        saveState();
+        updateArchivistUI();
+        closeArchivistModal();
+        renderGrid();
+      } else {
+        errEl.style.display = 'block';
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Відімкнути всі фонди';
+    }
+  }
+
+  function updateArchivistUI() {
+    const btn = document.getElementById('btnArchivist');
+    const txt = document.getElementById('archivistText');
+    if (state.archivistMode) {
+      btn.classList.add('archivist-active');
+      txt.textContent = 'Фонди відкрито';
+    } else {
+      btn.classList.remove('archivist-active');
+      txt.textContent = 'Архіваріус';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateUserBadge();
+    updateArchivistUI();
+    if (!state.regAsked) {
+      openRegModal();
+    }
+    loadAdventData();
+  });
+</script>
+
+</body>
+</html>
