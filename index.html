@@ -643,6 +643,28 @@
       position: relative;
       z-index: 5;
     }
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 6px 14px;
+      background: rgba(200, 150, 62, 0.14);
+      border: 1.5px solid var(--brass);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--graphite);
+    }
+   .countdown-pill strong {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-variant-numeric: lining-nums;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--wax-red);
+      line-height: 1;
+      transform: translateY(-1px);
+    }
     .bureau-dialog-actions {
       display: flex;
       gap: 10px;
@@ -777,7 +799,7 @@
   </div>
   <div class="bureau-stamp">Детективне бюро 1917–1921 • Секретний фонд</div>
   <h1>Таємний архів Української революції</h1>
-  <p class="subtitle">На вашому столі — 24 архівні папки. Щодня відкривайте підсвічену папку, гортайте сторінки доказів та розкрийте всі постаті, щоб отримати головний трофей Бюро.</p>
+  <p class="subtitle">На вашому столі — 24 архівні папки. Щодня відкривайте підсвічену папку, гортайте сторінки доказів та розкрийте всі постаті, щоб отримати головний трофей Бюро!</p>
 </header>
 
 <div class="progress-box">
@@ -821,7 +843,7 @@
         <h2 style="font-family: 'Playfair Display', Georgia, serif; color: var(--wax-red); margin-top: 6px;">Вітаємо у Детективному бюро!</h2>
       </div>
       <p style="font-size: 0.92rem; color: var(--graphite-muted); text-align: center; position: relative; z-index: 5;">
-        Відлік 24 днів вашого розслідування розпочинається сьогодні. Введіть своє ім'я та прізвище, щоб фіксувати особистий прогрес, або оберіть режим інкогніто.
+        Відлік 24 днів вашого розслідування розпочинається сьогодні — <strong>щодня вам відкриватиметься по одній новій архівній справі</strong>. Введіть своє ім'я та прізвище, щоб фіксувати особистий прогрес, або оберіть режим інкогніто.
       </p>
       <form class="reg-form" onsubmit="saveStudent(event)">
         <input type="text" id="inputStudentName" placeholder="Введіть прізвище та ім'я" maxlength="50" oninput="validateRegInput()">
@@ -882,7 +904,7 @@
     return new Promise((resolve) => {
       const backdrop = document.getElementById('dialogBackdrop');
       document.getElementById('dialogStamp').textContent = stampText;
-      document.getElementById('dialogMessage').textContent = message;
+      document.getElementById('dialogMessage').innerHTML = message;
       const actions = document.getElementById('dialogActions');
 
       if (isConfirm) {
@@ -1450,6 +1472,19 @@
           wrapper.classList.remove('shake-now');
           void wrapper.offsetWidth;
           wrapper.classList.add('shake-now');
+
+          const waitDays = day - unlockedLimit;
+          const timeBadge = waitDays === 1
+            ? `<div class="countdown-pill">Справа відкриється <strong>вже завтра</strong></div>`
+            : `<div class="countdown-pill">До розсекречення залишилося днів: <strong>${waitDays}</strong></div>`;
+
+          setTimeout(() => {
+            showBureauDialog(
+              `<strong style="color: var(--wax-red);">Справа №${day}</strong> наразі опечатана. Нові архівні папки відкриваються послідовно — по одній щодня з моменту початку вашого розслідування.<br>${timeBadge}`,
+              false,
+              'Доступ обмежено'
+            );
+          }, 260);
         };
       }
       grid.appendChild(wrapper);
@@ -1653,7 +1688,7 @@
             </svg>
           </span>
         </div>
-        <div class="sticker-disclaimer">* Репліка на стикері є художньою стилізацією за мотивами біографії постаті,<br>а не документальною цитатою.</div>
+        <div class="sticker-disclaimer">* Репліка на стикері є художньою стилізацією за мотивами біографії постаті, а не документальною цитатою.</div>
         <h2 class="person-name">${item.name}</h2>
         <div class="person-bio">${item.bio}</div>
 
