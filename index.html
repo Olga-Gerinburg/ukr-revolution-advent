@@ -209,9 +209,10 @@
     .folder-wrapper.current-highlight { animation: goldenPulse 2.8s infinite ease-in-out; z-index: 10; }
 
     .folder-tab {
-      width: 58%;
-      max-width: 118px;
+      width: 64%;
+      max-width: 126px;
       height: 18px;
+      white-space: nowrap;
       border-radius: 6px 8px 0 0;
       font-size: 0.65rem;
       font-weight: 700;
@@ -361,8 +362,8 @@
       position: relative; z-index: 2;
     }
 
-    .folder-thumb { width: 74px; height: 70px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.24)); position: relative; z-index: 2; }
-    .folder-wrapper.wide-folder .folder-thumb { width: 88px; height: 84px; }
+    .folder-thumb { width: 106px; height: 102px; margin-top: -2px; margin-bottom: -14px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.24)); position: relative; z-index: 2; }
+    .folder-wrapper.wide-folder .folder-thumb { width: 124px; height: 120px; margin-top: 0; margin-bottom: -12px; }
 
     .folder-label {
       font-size: 0.73rem; font-weight: 700; line-height: 1.2;
@@ -412,6 +413,55 @@
       pointer-events: none; z-index: 4;
     }
     .modal.dossier-fixed { height: 565px; max-height: 90vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+
+    @media (max-width: 520px) {
+      .modal.dossier-fixed {
+        height: auto;
+        min-height: 490px;
+        max-height: 92vh;
+        padding: 16px 14px;
+        overflow-y: auto;
+      }
+      .modal.dossier-fixed .vintage-silhouette {
+        width: 56px;
+        height: 64px;
+        margin: 0 auto 4px;
+      }
+      .modal.dossier-fixed .vintage-silhouette svg {
+        width: 34px;
+        height: 40px;
+      }
+      .modal.dossier-fixed .who-title {
+        font-size: 1.18rem;
+      }
+      .modal.dossier-fixed .sheet-container {
+        padding: 11px 12px;
+        margin-bottom: 10px;
+        overflow: visible;
+      }
+      .modal.dossier-fixed .sheet-meta {
+        font-size: 0.68rem;
+        gap: 6px;
+      }
+      .modal.dossier-fixed .sheet-body {
+        font-size: 0.94rem;
+        line-height: 1.45;
+        padding: 8px 2px;
+      }
+      .modal.dossier-fixed .btn-unseal {
+        padding: 6px 9px;
+        font-size: 0.76rem;
+      }
+      .modal.dossier-fixed .btn-sheet-nav {
+        padding: 6px 8px;
+        font-size: 0.76rem;
+      }
+      .modal.dossier-fixed .btn-reveal-person {
+        padding: 10px;
+        font-size: 0.92rem;
+      }
+    }
+
     .modal.scrollable-modal { max-height: 90vh; overflow-y: auto; }
 
     @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
