@@ -1774,13 +1774,16 @@
     playPaperRustle('reveal');
 
     const telegramButtonHtml = TELEGRAM_STICKERPACK_URL
-      ? `<div style="margin-bottom: 10px;">
-           <a href="${TELEGRAM_STICKERPACK_URL}" target="_blank" rel="noopener" class="btn-telegram-pack" onclick="playPaperRustle('reveal')">
-             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-             <span>Додати готовий стикерпак у Telegram</span>
-           </a>
-         </div>`
-      : '';
+    ? `<div style="margin-bottom: 10px;">
+        <a href="${TELEGRAM_STICKERPACK_URL}" target="_blank" rel="noopener" class="btn-telegram-pack" onclick="playPaperRustle('reveal')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Додати готовий стикерпак у Telegram</span>
+        </a>
+        <div id="tgDirectWrap" style="margin-top:8px; text-align:center; font-size:0.9rem;">
+          Не відкривається? <a id="btnTelegramDirect" href="tg://addstickers?set=ukr_rev_1917_1921" onclick="playPaperRustle('reveal')" style="color:#0088cc; text-decoration:underline; font-weight:600;">Відкрити напряму в додатку Telegram</a>
+        </div>
+      </div>`
+    : '';
 
     const modal = document.getElementById('modalContent');
     modal.className = 'modal scrollable-modal';
